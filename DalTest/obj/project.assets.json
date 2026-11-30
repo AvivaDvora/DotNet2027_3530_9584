@@ -72,11 +72,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "Z:\\יד תשפז\\פינסקי אהובה\\DotNet2027_3530_9584\\DalTest\\DalTest.csproj",
+      "projectUniqueName": "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\DalTest\\DalTest.csproj",
       "projectName": "DalTest",
-      "projectPath": "Z:\\יד תשפז\\פינסקי אהובה\\DotNet2027_3530_9584\\DalTest\\DalTest.csproj",
+      "projectPath": "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\DalTest\\DalTest.csproj",
       "packagesPath": "C:\\Users\\huser\\.nuget\\packages\\",
-      "outputPath": "Z:\\יד תשפז\\פינסקי אהובה\\DotNet2027_3530_9584\\DalTest\\obj\\",
+      "outputPath": "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\DalTest\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -98,14 +98,14 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "Z:\\יד תשפז\\פינסקי אהובה\\DotNet2027_3530_9584\\DalFacade\\DalFacade.csproj": {
-              "projectPath": "Z:\\יד תשפז\\פינסקי אהובה\\DotNet2027_3530_9584\\DalFacade\\DalFacade.csproj"
+            "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\DalFacade\\DalFacade.csproj": {
+              "projectPath": "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\DalFacade\\DalFacade.csproj"
             },
-            "Z:\\יד תשפז\\פינסקי אהובה\\DotNet2027_3530_9584\\DalList\\DalList.csproj": {
-              "projectPath": "Z:\\יד תשפז\\פינסקי אהובה\\DotNet2027_3530_9584\\DalList\\DalList.csproj"
+            "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\DalList\\DalList.csproj": {
+              "projectPath": "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\DalList\\DalList.csproj"
             },
-            "Z:\\יד תשפז\\פינסקי אהובה\\DotNet2027_3530_9584\\Tools\\Tools.csproj": {
-              "projectPath": "Z:\\יד תשפז\\פינסקי אהובה\\DotNet2027_3530_9584\\Tools\\Tools.csproj"
+            "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\Tools\\Tools.csproj": {
+              "projectPath": "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\Tools\\Tools.csproj"
             }
           }
         }
@@ -140,6 +140,10 @@
           {
             "name": "Microsoft.AspNetCore.App.Ref",
             "version": "[8.0.22, 8.0.22]"
+          },
+          {
+            "name": "Microsoft.Net.Sdk.Compilers.Toolset",
+            "version": "[9.0.308, 9.0.308]"
           },
           {
             "name": "Microsoft.NETCore.App.Host.win-x64",
