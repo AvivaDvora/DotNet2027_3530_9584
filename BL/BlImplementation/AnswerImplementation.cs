@@ -9,6 +9,7 @@ internal class AnswerImplementation : IAnswer
 {
 	private readonly DalApi.IDal _dal = DalApi.Factory.Get;
 
+	
 	public int Create(BO.Answer item)
 	{
 		try
