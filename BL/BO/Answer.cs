@@ -1,15 +1,12 @@
-namespace DO;
+namespace BO;
 
-/// <summary>
-/// ישות נתונים עבור תשובה אפשרית לשאלה.
-/// כל תשובה שייכת לשאלה מסוימת ומכילה את תוכן התשובה.
-/// </summary>
-/// <param name="Id">מספר מזהה ייחודי של התשובה.</param>
-/// <param name="QuestionId">מזהה השאלה שאליה שייכת התשובה.</param>
-/// <param name="Content">תוכן התשובה.</param>
-public class Answer(int Id, int QuestionId, string Content , bool CorrectAnswer)
+
+public class Answer
 {
-    /// <summary>בנאי ריק - מיועד לצורך שימוש עתידי.</summary>
-    public Answer() : this(0, 0, string.Empty,false) { }
+    public int Id { get; init; }
+    public int QuestionId { get; init; }
+    public string? Content { get; init; }
+    public bool CorrectAnswer { get; init; }
 
+    public override string ToString() => this.ToStringProperty();
 }

@@ -1,15 +1,11 @@
-namespace DO;
+namespace BO;
 
-/// <summary>
-/// ישות נתונים עבור שאלה הניתנת לנבחן במסגרת בחינה.
-/// ישות זו מייצגת את היחס בין תלמיד לבין שאלה ספציפית במבחן, כולל התשובה שנבחרה.
-/// </summary>
-/// <param name="StudentId">מזהה התלמיד שהתבקש לענות על השאלה.</param>
-/// <param name="TestId">מזהה המבחן שבו ניתנת השאלה.</param>
-/// <param name="QuestionId">מזהה השאלה שניתנה.</param>
-/// <param name="SelectedAnswerId">מזהה התשובה שנבחרה על ידי התלמיד.</param>
-public class QuestionForStudent( int TestId, int QuestionId)
+public class QuestionForStudent
 {
-    /// <summary>בנאי ריק - מיועד לצורך שימוש עתידי.</summary>
-    public QuestionForStudent() : this( 0, 0) { }
+    public int StudentId { get; init; }
+    public int TestId { get; init; }
+    public int QuestionId { get; init; }
+    public int SelectedAnswerId { get; init; }
+
+    public override string ToString() => this.ToStringProperty();
 }

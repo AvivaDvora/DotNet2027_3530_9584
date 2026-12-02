@@ -1,0 +1,138 @@
+namespace BlImplementation;
+
+using BlApi;
+using BO;
+using DO;
+
+internal class QuestionImplementation : IQuestion
+{
+    private readonly DalApi.IDal _dal = DalApi.Factory.Get;
+
+  
+    public int Create(BO.Question item)
+    {
+        try
+        {
+            int correctCount = item.Answers.Count(a => a.CorrectAnswer);
+            if (correctCount != 1)
+                throw new BO.BlInvalidInputException($"בשאלה {item.Id} יש חייב להיות בדיוק תשובה נכונה אחת (נמצאו {correctCount})");
+
+            // 1) הוספת השאלה בלי תשובה נכונה
+            DO.Question doQ = new(item.Id, (DO.Subject)(int)item.Subject, item.Content ?? string.Empty, 0);
+            int newQId = _dal.Question.Create(doQ);
+
+            // 2) הוספת התשובות, עם שמירת מזהה התשובה הנכונה
+            int correctId = 0;
+            foreach (BO.Answer boAns in item.Answers)
+            {
+                int ansId = _dal.Answer.Create(new BO.Answer { Id = boAns.Id, QuestionId = newQId, Content = boAns.Content }.ToDO());
+                if (boAns.CorrectAnswer) correctId = ansId;
+            }
+
+            // 3) עדכון השאלה עם מזהה התשובה הנכונה
+            DO.Question? saved = _dal.Question.Read(newQId) ?? throw new BO.BlDoesNotExistException($"שאלה {newQId} לא נמצאה");
+            _dal.Question.Update(saved with { CorrectAnswerId = correctId });
+
+            return newQId;
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDoesNotExistException("שגיאה ביצירת שאלה", ex);
+        }
+    }
+
+    public BO.Question? Read(int id)
+    {
+        try
+        {
+            DO.Question? doQ = _dal.Question.Read(id);
+            return doQ is null ? null : ComposeQuestion(doQ);
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDoesNotExistException($"שאלה {id} לא נמצאה", ex);
+        }
+    }
+
+    public List<BO.Question> ReadAll(Func<BO.Question, bool>? filter = null)
+    {
+        try
+        {
+            var questions = from DO.Question doQ in _dal.Question.ReadAll()
+                            select ComposeQuestion(doQ);
+            return filter is null ? questions.ToList() : questions.Where(filter).ToList();
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDoesNotExistException("שגיאה בקריאת שאלות", ex);
+        }
+    }
+
+    public void Update(BO.Question item)
+    {
+        try
+        {
+            if (item.Answers.Count(a => a.CorrectAnswer) != 1)
+                throw new BO.BlInvalidInputException("בשאלה חייב להיות בדיוק תשובה נכונה אחת");
+
+            _dal.Question.Update(new DO.Question(item.Id, (DO.Subject)(int)item.Subject, item.Content ?? string.Empty, item.CorrectAnswerId));
+            foreach (BO.Answer a in item.Answers)
+                _dal.Answer.Update(a.ToDO());
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDoesNotExistException($"שאלה {item.Id} לא נמצאה", ex);
+        }
+    }
+
+    public void Delete(int id)
+    {
+        try
+        {
+            // גם מוחקים את התשובות של השאלה
+            _dal.Answer.ReadAll(a => a.QuestionId == id).ForEach(a => _dal.Answer.Delete(a.Id));
+            _dal.Question.Delete(id);
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDoesNotExistException($"שאלה {id} לא נמצאה", ex);
+        }
+    }
+
+    public BO.Question? Read(Func<BO.Question, bool> filter)
+    {
+        try
+        {
+            DO.Question? doQ = _dal.Question.Read(filter: q => filter(ComposeQuestion(q)));
+            return doQ is null ? null : ComposeQuestion(doQ);
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDoesNotExistException("שגיאה בחיפוש שאלה", ex);
+        }
+    }
+
+    /// <summary>
+    /// מרכיב BO.Question שלם – כולל רשימת התשובות וסימון הנכונה.
+    /// </summary>
+    private BO.Question ComposeQuestion(DO.Question doQ)
+    {
+        List<BO.Answer> answers = _dal.Answer.ReadAll(a => a.QuestionId == doQ.Id)
+                                      .Select(a => new BO.Answer
+                                      {
+                                          Id = a.Id,
+                                          QuestionId = a.QuestionId,
+                                          Content = a.Content,
+                                          CorrectAnswer = a.Id == doQ.CorrectAnswerId
+                                      })
+                                      .ToList();
+        return new BO.Question
+        {
+            Id = doQ.Id,
+            Subject = (BO.Subject)(int)doQ.Subject,
+            Content = doQ.Content,
+            CorrectAnswerId = doQ.CorrectAnswerId,
+            Answers = answers
+        };
+    }
+}
