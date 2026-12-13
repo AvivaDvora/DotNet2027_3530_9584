@@ -1,4 +1,4 @@
-namespace BL.BlApi;
+namespace BlApi;
 
 public interface IStudent
 {

@@ -1,4 +1,4 @@
-namespace BL.BlApi;
+namespace BlApi;
 
 /// <summary>
 /// ממשק לוגי לישות השאלה (למסך ניהול שאלות).

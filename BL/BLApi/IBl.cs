@@ -1,4 +1,4 @@
-﻿namespace BL.BlApi;
+﻿namespace BlApi;
 
 /// <summary>
 /// נקודת הכניסה לשכבת הלוגיקה.

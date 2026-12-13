@@ -1,5 +1,6 @@
 
 namespace BO;
+using BO.Enums;
 
 public class Question
 {
