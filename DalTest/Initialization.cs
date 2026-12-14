@@ -10,10 +10,10 @@ public static class Initialization
 
     private static void createStusents()
     {
-        s_dal!.Student.Create(new Student { Id = 1, Name = "John", TestId = 0, Score = 0 });
-        s_dal.Student.Create(new Student { Id = 2, Name = "Jane", TestId = 0, Score = 0 });
-        s_dal.Student.Create(new Student { Id = 3, Name = "Alice", TestId = 0, Score = 0 });
-        s_dal?.Student.Create(new Student { Id = 4, Name = "Bob", TestId = 0, Score = 0 });
+        s_dal!.Student.Create(new Student { Id = 1, Name = "John", TestId = 101, Score = 0 });
+        s_dal.Student.Create(new Student { Id = 2, Name = "Jane", TestId = 101, Score = 0 });
+        s_dal.Student.Create(new Student { Id = 3, Name = "Alice", TestId = 101, Score = 0 });
+        s_dal?.Student.Create(new Student { Id = 4, Name = "Bob", TestId = 101, Score = 0 });
         
     }
 
@@ -59,21 +59,21 @@ public static class Initialization
         {
             Id = 1,
             Subject = Subject.Math,
-            ExamDate = DateTime.Now,
+            ExamDate = DateTime.Now.AddDays(30),
             NumOfQuestions = 1
         });
         s_dal.Test.Create(new Test
         {
             Id = 2,
             Subject = Subject.Geography,
-            ExamDate = DateTime.Now,
+            ExamDate = DateTime.Now.AddDays(30),
             NumOfQuestions = 1
         });
         s_dal.Test.Create(new Test
         {
             Id = 3,
             Subject = Subject.Science,
-            ExamDate = DateTime.Now,
+            ExamDate = DateTime.Now.AddDays(30),
             NumOfQuestions = 2
         });
     }

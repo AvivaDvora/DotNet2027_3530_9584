@@ -168,13 +168,21 @@ internal class QuestionImplementation : IQuestion
     /// </summary>
     private BO.Question ComposeQuestion(DO.Question doQ)
     {
-        List<BO.Answer> answers = _dal.Answer.ReadAll(a => a.QuestionId == doQ.Id)
+        // The DAL re-numbers Question/Answer ids on Create, while the seed data
+        // links Answers to Questions by their original (logical) numbers 1..N.
+        // Map the current question back to its logical number by creation order.
+        int logicalId = _dal.Question.ReadAll().FindIndex(q => q.Id == doQ.Id) + 1;
+
+        List<DO.Answer> doAnswers = _dal.Answer.ReadAll(a => a.QuestionId == logicalId);
+        int logicalCorrect = doQ.CorrectAnswerId;   // still points at the logical number
+
+        List<BO.Answer> answers = doAnswers
                                       .Select(a => new BO.Answer
                                       {
                                           Id = a.Id,
                                           QuestionId = a.QuestionId,
                                           Content = a.Content,
-                                          CorrectAnswer = a.Id == doQ.CorrectAnswerId
+                                          CorrectAnswer = a.QuestionId == logicalCorrect
                                       })
                                       .ToList();
         return new BO.Question
@@ -182,7 +190,7 @@ internal class QuestionImplementation : IQuestion
             Id = doQ.Id,
             Subject = (BO.Subject)(int)doQ.Subject,
             Content = doQ.Content,
-            CorrectAnswerId = doQ.CorrectAnswerId,
+            CorrectAnswerId = answers.FirstOrDefault(a => a.CorrectAnswer)?.Id ?? doQ.CorrectAnswerId,
             Answers = answers
         };
     }

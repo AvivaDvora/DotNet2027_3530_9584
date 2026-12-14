@@ -73,7 +73,7 @@ internal class StudentImplementation : IStudent
                                where s.Score < PassMark
                                select s.TestId;
 
-            return (from t in _dal.Test.ReadAll(t => failingTests.Contains(t.Id) && t.ExamDate >= DateTime.Now)
+            return (from t in _dal.Test.ReadAll(t => failingTests.Contains(t.Id) && t.ExamDate >= DateTime.Now.AddDays(5))
                     select t.ToBO()).ToList();
         }
         catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException("שגיאה בשליפת בדיקות לתלמיד", ex); }
@@ -139,7 +139,14 @@ internal class StudentImplementation : IStudent
                     {
                         _dal.QuestionForStudent.Create(qfs.ToDO());
                         DO.Question? doQ = _dal.Question.Read(qfs.QuestionId);
-                        return doQ is not null && doQ.CorrectAnswerId == qfs.SelectedAnswerId;
+                        if (doQ is null) return false;
+
+                        // The DAL re-numbers Answers, while DO.Question.CorrectAnswerId
+                        // still holds the original (logical) number. Compare both on
+                        // the logical scale: the selected Answer's QuestionId vs it.
+                        DO.Answer? selected = _dal.Answer.Read(qfs.SelectedAnswerId);
+                        return selected is not null
+                            && selected.QuestionId == doQ.CorrectAnswerId;
                     })
                     .Count(isRight => isRight);
         }
