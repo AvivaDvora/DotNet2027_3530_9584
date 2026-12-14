@@ -1,7 +1,9 @@
 ﻿using BlApi;
 using DalTest;
-using BL;
-using static BO.Tools;
+using BO;
+using BlApi;
+using BlImplementation;
+
 namespace BLTest;
 
 public static class Program
@@ -52,7 +54,7 @@ public static class Program
         if (existing is null)
             throw new BO.BlDoesNotExistException($"Student {studentId} does not exist");
 
-        var tests = s_bl.Student.GetTestsForStudent(studentId.Value);
+        var tests = s_bl.Student.GetTestsForStudent(studentId.Value).ToList();
         if (tests.Count == 0)
         {
             Console.WriteLine("ℹ️ No available tests for this student.");
@@ -74,7 +76,7 @@ public static class Program
             Score = 0
         };
 
-        var questions = s_bl.Student.StartTest(student);
+        var questions = s_bl.Student.StartTest(student).ToList();
 
         if (questions.Count == 0)
         {
