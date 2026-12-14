@@ -1,8 +1,7 @@
 namespace BlImplementation;
 
 using BlApi;
-using BO;
-using DO;
+using static BO.Tools;
 
 internal class QuestionImplementation : IQuestion
 {
@@ -54,7 +53,7 @@ internal class QuestionImplementation : IQuestion
         }
     }
 
-    public List<BO.Question> ReadAll(Func<BO.Question, bool>? filter = null)
+    public IEnumerable<BO.Question> ReadAll(Func<BO.Question, bool>? filter = null)
     {
         try
         {

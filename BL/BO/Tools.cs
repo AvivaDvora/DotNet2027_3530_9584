@@ -81,8 +81,11 @@ internal static class Tools
         Subject = (BO.Subject)(int)doQuestion.Subject,
         Content = doQuestion.Content,
         CorrectAnswerId = doQuestion.CorrectAnswerId,
-        Answers = doAnswers.Select(a => a.ToBO() with
+        Answers = doAnswers.Select(a => new BO.Answer
         {
+            Id = a.Id,
+            QuestionId = a.QuestionId,
+            Content = a.Content,
             CorrectAnswer = a.Id == doQuestion.CorrectAnswerId
         }).ToList()
     };

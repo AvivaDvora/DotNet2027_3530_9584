@@ -1,8 +1,7 @@
 namespace BlImplementation;
 
 using BlApi;
-using BO;
-using DO;
+using static BO.Tools;
 
 internal class TestImplementation : ITest
 {
@@ -12,7 +11,7 @@ internal class TestImplementation : ITest
 
     public BO.Test? Read(int id) => _dal.Test.Read(id)?.ToBO();
 
-    public List<BO.Test> ReadAll(Func<BO.Test, bool>? filter = null)
+    public IEnumerable<BO.Test> ReadAll(Func<BO.Test, bool>? filter = null)
     {
         
         var q = from DO.Test t in _dal.Test.ReadAll()

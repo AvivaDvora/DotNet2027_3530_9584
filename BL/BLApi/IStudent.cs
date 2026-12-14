@@ -11,5 +11,5 @@ public interface IStudent
     // פעולות עסקיות
     IEnumerable<BO.Test> GetTestsForStudent(int studentId);
     IEnumerable<BO.Question> StartTest(BO.Student student);
-    int CheckTest(BO.Student student);
+    void CheckTest(BO.Student student);
 }

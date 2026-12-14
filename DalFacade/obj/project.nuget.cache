@@ -1,8 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "nX53jb/LfoU=",
+  "dgSpecHash": "Sua8xQ8HlQk=",
   "success": true,
   "projectFilePath": "C:\\Users\\huser\\source\\repos\\AvivaDvora\\DotNet2027_3530_9584\\DalFacade\\DalFacade.csproj",
-  "expectedPackageFiles": [],
+  "expectedPackageFiles": [
+    "C:\\Users\\huser\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.22\\microsoft.netcore.app.ref.8.0.22.nupkg.sha512",
+    "C:\\Users\\huser\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.22\\microsoft.windowsdesktop.app.ref.8.0.22.nupkg.sha512",
+    "C:\\Users\\huser\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.22\\microsoft.aspnetcore.app.ref.8.0.22.nupkg.sha512"
+  ],
   "logs": []
 }

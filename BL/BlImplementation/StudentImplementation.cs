@@ -1,8 +1,7 @@
 namespace BlImplementation;
 
 using BlApi;
-using BO;
-using DO;
+using static BO.Tools;
 
 internal class StudentImplementation : IStudent
 {
@@ -15,7 +14,7 @@ internal class StudentImplementation : IStudent
     public void Update(BO.Student item) => _dal.Student.Update(item.ToDO());
     public void Delete(int id) => _dal.Student.Delete(id);
 
-    public List<BO.Student> ReadAll(Func<BO.Student, bool>? filter = null)
+    public IEnumerable<BO.Student> ReadAll(Func<BO.Student, bool>? filter = null)
     {
         var q = _dal.Student.ReadAll().Select(s => s.ToBO());
         return filter is null ? q.ToList() : q.Where(filter).ToList();
@@ -28,7 +27,7 @@ internal class StudentImplementation : IStudent
     /// <summary>
     /// בדיקות שהתלמיד צריך לעבור: תאריך לא עבר, וציון מתחת ל-70/ריק.
     /// </summary>
-    public List<BO.Test> GetTestsForStudent(int studentId)
+    public IEnumerable<BO.Test> GetTestsForStudent(int studentId)
     {
         try
         {
@@ -47,7 +46,7 @@ internal class StudentImplementation : IStudent
     }
 
     
-    public List<BO.Question> StartTest(BO.Student student)
+    public IEnumerable<BO.Question> StartTest(BO.Student student)
     {
         try
         {

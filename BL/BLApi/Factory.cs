@@ -1,4 +1,4 @@
-namespace BL.BlApi;
+namespace BlApi;
 
 /// <summary>
 /// מפעל ליצירת מופע של שכבת הלוגיקה.
