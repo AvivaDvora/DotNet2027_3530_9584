@@ -1,6 +1,7 @@
 ﻿using BlApi;
 using DalTest;
 using BL;
+using static BO.Tools;
 namespace BLTest;
 
 public static class Program
