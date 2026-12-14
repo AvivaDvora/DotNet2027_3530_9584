@@ -141,12 +141,16 @@ internal class StudentImplementation : IStudent
                         DO.Question? doQ = _dal.Question.Read(qfs.QuestionId);
                         if (doQ is null) return false;
 
-                        // The DAL re-numbers Answers, while DO.Question.CorrectAnswerId
-                        // still holds the original (logical) number. Compare both on
-                        // the logical scale: the selected Answer's QuestionId vs it.
-                        DO.Answer? selected = _dal.Answer.Read(qfs.SelectedAnswerId);
-                        return selected is not null
-                            && selected.QuestionId == doQ.CorrectAnswerId;
+                        // The DAL re-numbers Question/Answer ids on Create, so
+                        // DO.Question.CorrectAnswerId holds a 1-based position inside
+                        // the question's answer list (not an Answer.Id). Map the
+                        // question back to its logical number by creation order, then
+                        // check whether the selected answer sits at that position.
+                        int logicalId = _dal.Question.ReadAll().FindIndex(q => q.Id == doQ.Id) + 1;
+                        List<DO.Answer> answers = _dal.Answer.ReadAll(a => a.QuestionId == logicalId);
+
+                        int selectedPosition = answers.FindIndex(a => a.Id == qfs.SelectedAnswerId) + 1;
+                        return selectedPosition != 0 && selectedPosition == doQ.CorrectAnswerId;
                     })
                     .Count(isRight => isRight);
         }
