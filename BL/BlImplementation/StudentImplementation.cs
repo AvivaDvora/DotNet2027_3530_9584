@@ -79,18 +79,15 @@ internal class StudentImplementation : IStudent
             DO.Test? doTest = _dal.Test.Read(student.TestId)
                 ?? throw new BO.BlDoesNotExistException($"המבחן {student.TestId} לא קיים");
 
-            int correct = 0;
-
-            foreach (BO.QuestionForStudent qfs in student.QuestionForStudents)
-            {
-                // 1) שמירת התשובה שנבחרה
-                _dal.QuestionForStudent.Create(qfs.ToDO());
-
-                // 2) בדיקה אם נכונה
-                DO.Question? doQ = _dal.Question.Read(qfs.QuestionId);
-                if (doQ is not null && doQ.CorrectAnswerId == qfs.SelectedAnswerId)
-                    correct++;
-            }
+            int correct =
+                student.QuestionForStudents
+                    .Select(qfs =>
+                    {
+                        _dal.QuestionForStudent.Create(qfs.ToDO());
+                        DO.Question? doQ = _dal.Question.Read(qfs.QuestionId);
+                        return doQ is not null && doQ.CorrectAnswerId == qfs.SelectedAnswerId;
+                    })
+                    .Count(isRight => isRight);
 
             // 3) חישוב ציון (0–100)
             int score = doTest.NumOfQuestions == 0

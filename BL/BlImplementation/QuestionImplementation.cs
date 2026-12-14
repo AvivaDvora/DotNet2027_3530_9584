@@ -21,12 +21,14 @@ internal class QuestionImplementation : IQuestion
             int newQId = _dal.Question.Create(doQ);
 
             // 2) הוספת התשובות, עם שמירת מזהה התשובה הנכונה
-            int correctId = 0;
-            foreach (BO.Answer boAns in item.Answers)
-            {
-                int ansId = _dal.Answer.Create(new BO.Answer { Id = boAns.Id, QuestionId = newQId, Content = boAns.Content }.ToDO());
-                if (boAns.CorrectAnswer) correctId = ansId;
-            }
+            List<(int AnsId, bool IsCorrect)> created =
+                item.Answers
+                    .Select(boAns => (
+                        AnsId: _dal.Answer.Create(new BO.Answer { Id = boAns.Id, QuestionId = newQId, Content = boAns.Content }.ToDO()),
+                        IsCorrect: boAns.CorrectAnswer))
+                    .ToList();
+
+            int correctId = created.First(c => c.IsCorrect).AnsId;
 
             // 3) עדכון השאלה עם מזהה התשובה הנכונה
             DO.Question? saved = _dal.Question.Read(newQId) ?? throw new BO.BlDoesNotExistException($"שאלה {newQId} לא נמצאה");
@@ -75,8 +77,10 @@ internal class QuestionImplementation : IQuestion
                 throw new BO.BlInvalidInputException("בשאלה חייב להיות בדיוק תשובה נכונה אחת");
 
             _dal.Question.Update(new DO.Question(item.Id, (DO.Subject)(int)item.Subject, item.Content ?? string.Empty, item.CorrectAnswerId));
-            foreach (BO.Answer a in item.Answers)
-                _dal.Answer.Update(a.ToDO());
+            item.Answers
+                .Select(a => a.ToDO())
+                .ToList()
+                .ForEach(doA => _dal.Answer.Update(doA));
         }
         catch (DO.DalException ex)
         {
