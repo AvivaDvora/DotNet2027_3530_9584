@@ -54,4 +54,13 @@ public class BlDataCorruptionException : Exception
         : base(message, innerException) { }
 }
 
+[Serializable]
+public class BlConfigException : Exception
+{
+    public BlConfigException(string? message) : base(message) { }
+
+    public BlConfigException(string? message, Exception? innerException)
+        : base(message, innerException) { }
+}
+
 

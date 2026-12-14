@@ -36,9 +36,17 @@ internal class QuestionImplementation : IQuestion
 
             return newQId;
         }
-        catch (DO.DalException ex)
+        catch (DO.DalDoesNotExistException ex)
         {
             throw new BO.BlDoesNotExistException("שגיאה ביצירת שאלה", ex);
+        }
+        catch (DO.DalAlreadyExistsException ex)
+        {
+            throw new BO.BlAlreadyExistsException("שאלה או תשובה עם מזהה זה כבר קיימת", ex);
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDataCorruptionException("שגיאה כללית בשכבת הנתונים", ex);
         }
     }
 
@@ -49,9 +57,17 @@ internal class QuestionImplementation : IQuestion
             DO.Question? doQ = _dal.Question.Read(id);
             return doQ is null ? null : ComposeQuestion(doQ);
         }
-        catch (DO.DalException ex)
+        catch (DO.DalDoesNotExistException ex)
         {
             throw new BO.BlDoesNotExistException($"שאלה {id} לא נמצאה", ex);
+        }
+        catch (DO.DalAlreadyExistsException ex)
+        {
+            throw new BO.BlAlreadyExistsException($"שאלה {id} כבר קיימת", ex);
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDataCorruptionException("שגיאה כללית בשכבת הנתונים", ex);
         }
     }
 
@@ -63,9 +79,17 @@ internal class QuestionImplementation : IQuestion
                             select ComposeQuestion(doQ);
             return filter is null ? questions.ToList() : questions.Where(filter).ToList();
         }
-        catch (DO.DalException ex)
+        catch (DO.DalDoesNotExistException ex)
         {
             throw new BO.BlDoesNotExistException("שגיאה בקריאת שאלות", ex);
+        }
+        catch (DO.DalAlreadyExistsException ex)
+        {
+            throw new BO.BlAlreadyExistsException("שגיאה בקריאת שאלות", ex);
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDataCorruptionException("שגיאה כללית בשכבת הנתונים", ex);
         }
     }
 
@@ -82,9 +106,17 @@ internal class QuestionImplementation : IQuestion
                 .ToList()
                 .ForEach(doA => _dal.Answer.Update(doA));
         }
-        catch (DO.DalException ex)
+        catch (DO.DalDoesNotExistException ex)
         {
             throw new BO.BlDoesNotExistException($"שאלה {item.Id} לא נמצאה", ex);
+        }
+        catch (DO.DalAlreadyExistsException ex)
+        {
+            throw new BO.BlAlreadyExistsException($"שאלה {item.Id} כבר קיימת", ex);
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDataCorruptionException("שגיאה כללית בשכבת הנתונים", ex);
         }
     }
 
@@ -96,9 +128,17 @@ internal class QuestionImplementation : IQuestion
             _dal.Answer.ReadAll(a => a.QuestionId == id).ForEach(a => _dal.Answer.Delete(a.Id));
             _dal.Question.Delete(id);
         }
-        catch (DO.DalException ex)
+        catch (DO.DalDoesNotExistException ex)
         {
             throw new BO.BlDoesNotExistException($"שאלה {id} לא נמצאה", ex);
+        }
+        catch (DO.DalAlreadyExistsException ex)
+        {
+            throw new BO.BlAlreadyExistsException($"שאלה {id} כבר קיימת", ex);
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDataCorruptionException("שגיאה כללית בשכבת הנתונים", ex);
         }
     }
 
@@ -109,9 +149,17 @@ internal class QuestionImplementation : IQuestion
             DO.Question? doQ = _dal.Question.Read(filter: q => filter(ComposeQuestion(q)));
             return doQ is null ? null : ComposeQuestion(doQ);
         }
-        catch (DO.DalException ex)
+        catch (DO.DalDoesNotExistException ex)
         {
             throw new BO.BlDoesNotExistException("שגיאה בחיפוש שאלה", ex);
+        }
+        catch (DO.DalAlreadyExistsException ex)
+        {
+            throw new BO.BlAlreadyExistsException("שגיאה בחיפוש שאלה", ex);
+        }
+        catch (DO.DalException ex)
+        {
+            throw new BO.BlDataCorruptionException("שגיאה כללית בשכבת הנתונים", ex);
         }
     }
 

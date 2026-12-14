@@ -8,30 +8,67 @@ internal class StudentImplementation : IStudent
     private const int PassMark = 70;
     private readonly DalApi.IDal _dal = DalApi.Factory.Get;
 
-    // --- CRUD αριρι ---
-    public int Create(BO.Student item) => _dal.Student.Create(item.ToDO());
-    public BO.Student? Read(int id) => _dal.Student.Read(id)?.ToBO();
-    public void Update(BO.Student item) => _dal.Student.Update(item.ToDO());
-    public void Delete(int id) => _dal.Student.Delete(id);
+    // --- CRUD Χ‘Χ΅Χ™Χ΅Χ™ ---
+    public int Create(BO.Student item)
+    {
+        try { return _dal.Student.Create(item.ToDO()); }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException($"Student {item.Id} does not exist", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException($"Student {item.Id} already exists", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
+    }
+
+    public BO.Student? Read(int id)
+    {
+        try { return _dal.Student.Read(id)?.ToBO(); }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException($"Student {id} does not exist", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException($"Student {id} already exists", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
+    }
+
+    public void Update(BO.Student item)
+    {
+        try { _dal.Student.Update(item.ToDO()); }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException($"Student {item.Id} does not exist", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException($"Student {item.Id} already exists", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
+    }
+
+    public void Delete(int id)
+    {
+        try { _dal.Student.Delete(id); }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException($"Student {id} does not exist", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException($"Student {id} already exists", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
+    }
 
     public IEnumerable<BO.Student> ReadAll(Func<BO.Student, bool>? filter = null)
     {
-        var q = _dal.Student.ReadAll().Select(s => s.ToBO());
-        return filter is null ? q.ToList() : q.Where(filter).ToList();
+        try
+        {
+            var q = _dal.Student.ReadAll().Select(s => s.ToBO());
+            return filter is null ? q.ToList() : q.Where(filter).ToList();
+        }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException("Error reading students", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException("Error reading students", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
     }
 
     public BO.Student? Read(Func<BO.Student, bool> filter)
-        => _dal.Student.ReadAll().Select(s => s.ToBO()).FirstOrDefault(filter);
+    {
+        try { return _dal.Student.ReadAll().Select(s => s.ToBO()).FirstOrDefault(filter); }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException("Error searching for student", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException("Error searching for student", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
+    }
 
 
     /// <summary>
-    /// αγιχεϊ ωδϊμξιγ φψικ μςαεψ: ϊΰψικ μΰ ςαψ, εφιεο ξϊηϊ μ-70/ψιχ.
+    /// Χ‘Χ“Χ™Χ§Χ•Χª Χ©Χ”ΧªΧΧΧ™Χ“ Χ¦Χ¨Χ™Χ ΧΧΆΧ‘Χ•Χ¨: ΧªΧΧ¨Χ™Χ ΧΧ ΧΆΧ‘Χ¨, Χ•Χ¦Χ™Χ•Χ ΧΧªΧ—Χª Χ-70/Χ¨Χ™Χ§.
     /// </summary>
     public IEnumerable<BO.Test> GetTestsForStudent(int studentId)
     {
         try
         {
-            
             var failingTests = from s in _dal.Student.ReadAll(st => st.Id == studentId)
                                where s.Score < PassMark
                                select s.TestId;
@@ -39,47 +76,64 @@ internal class StudentImplementation : IStudent
             return (from t in _dal.Test.ReadAll(t => failingTests.Contains(t.Id) && t.ExamDate >= DateTime.Now)
                     select t.ToBO()).ToList();
         }
-        catch (DO.DalException ex)
-        {
-            throw new BO.BlDoesNotExistException("ωβιΰδ αωμιτϊ αγιχεϊ μϊμξιγ", ex);
-        }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException("Χ©Χ’Χ™ΧΧ” Χ‘Χ©ΧΧ™Χ¤Χª Χ‘Χ“Χ™Χ§Χ•Χª ΧΧªΧΧΧ™Χ“", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException("Χ©Χ’Χ™ΧΧ” Χ‘Χ©ΧΧ™Χ¤Χª Χ‘Χ“Χ™Χ§Χ•Χª ΧΧªΧΧΧ™Χ“", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
     }
 
-    
+
     public IEnumerable<BO.Question> StartTest(BO.Student student)
     {
+        DO.Test? doTest;
         try
         {
-            DO.Test? doTest = _dal.Test.Read(student.TestId)
-                ?? throw new BO.BlDoesNotExistException($"δξαηο {student.TestId} μΰ χιιν");
-
-            // λμ δωΰμεϊ ωμ δπεωΰ
-            List<DO.Question> pool = _dal.Question.ReadAll(q => q.Subject == doTest.Subject);
-
-            if (pool.Count < doTest.NumOfQuestions)
-                throw new BO.BlInvalidInputException(
-                    $"ΰιο ξρτιχ ωΰμεϊ απεωΰ {doTest.Subject}: ιω {pool.Count}, πγψωεϊ {doTest.NumOfQuestions}");
-
-            // αηιψδ ΰχψΰιϊ ωμ N ωΰμεϊ ωεπεϊ
-            Random rnd = new();
-            List<DO.Question> picked = pool.OrderBy(_ => rnd.Next()).Take(doTest.NumOfQuestions).ToList();
-
-            return picked.Select(q => new QuestionImplementation().Read(q.Id)!).ToList();
+            doTest = _dal.Test.Read(student.TestId)
+                ?? throw new BO.BlDoesNotExistException($"Χ”ΧΧ‘Χ—Χ {student.TestId} ΧΧ Χ§Χ™Χ™Χ");
         }
-        catch (DO.DalException ex)
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException($"Χ”ΧΧ‘Χ—Χ {student.TestId} ΧΧ Χ§Χ™Χ™Χ", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException($"Χ”ΧΧ‘Χ—Χ {student.TestId} Χ›Χ‘Χ¨ Χ§Χ™Χ™Χ", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
+
+        // Χ›Χ Χ”Χ©ΧΧΧ•Χª Χ©Χ Χ”Χ Χ•Χ©Χ
+        List<DO.Question> pool;
+        try
         {
-            throw new BO.BlDoesNotExistException("ωβιΰδ αδϊημϊ αηιπδ", ex);
+            pool = _dal.Question.ReadAll(q => q.Subject == doTest.Subject);
         }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException("Χ©Χ’Χ™ΧΧ” Χ‘Χ§Χ¨Χ™ΧΧª Χ©ΧΧΧ•Χª", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException("Χ©Χ’Χ™ΧΧ” Χ‘Χ§Χ¨Χ™ΧΧª Χ©ΧΧΧ•Χª", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
+
+        if (pool.Count < doTest.NumOfQuestions)
+            throw new BO.BlInvalidInputException(
+                $"ΧΧ™Χ ΧΧ΅Χ¤Χ™Χ§ Χ©ΧΧΧ•Χª Χ‘Χ Χ•Χ©Χ {doTest.Subject}: Χ™Χ© {pool.Count}, Χ Χ“Χ¨Χ©Χ•Χª {doTest.NumOfQuestions}");
+
+        // Χ‘Χ—Χ™Χ¨Χ” ΧΧ§Χ¨ΧΧ™Χª Χ©Χ N Χ©ΧΧΧ•Χª Χ©Χ•Χ Χ•Χª
+        Random rnd = new();
+        List<DO.Question> picked = pool.OrderBy(_ => rnd.Next()).Take(doTest.NumOfQuestions).ToList();
+
+        try { return picked.Select(q => new QuestionImplementation().Read(q.Id)!).ToList(); }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException("Χ©Χ’Χ™ΧΧ” Χ‘Χ§Χ¨Χ™ΧΧª Χ©ΧΧΧ”", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException("Χ©Χ’Χ™ΧΧ” Χ‘Χ§Χ¨Χ™ΧΧª Χ©ΧΧΧ”", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
     }
 
     public void CheckTest(BO.Student student)
     {
+        DO.Test? doTest;
         try
         {
-            DO.Test? doTest = _dal.Test.Read(student.TestId)
-                ?? throw new BO.BlDoesNotExistException($"δξαηο {student.TestId} μΰ χιιν");
+            doTest = _dal.Test.Read(student.TestId)
+                ?? throw new BO.BlDoesNotExistException($"Χ”ΧΧ‘Χ—Χ {student.TestId} ΧΧ Χ§Χ™Χ™Χ");
+        }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException($"Χ”ΧΧ‘Χ—Χ {student.TestId} ΧΧ Χ§Χ™Χ™Χ", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException($"Χ”ΧΧ‘Χ—Χ {student.TestId} Χ›Χ‘Χ¨ Χ§Χ™Χ™Χ", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
 
-            int correct =
+        int correct;
+        try
+        {
+            correct =
                 student.QuestionForStudents
                     .Select(qfs =>
                     {
@@ -88,13 +142,19 @@ internal class StudentImplementation : IStudent
                         return doQ is not null && doQ.CorrectAnswerId == qfs.SelectedAnswerId;
                     })
                     .Count(isRight => isRight);
+        }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException("Χ©Χ’Χ™ΧΧ” Χ‘Χ©ΧΧ™Χ¨Χª ΧªΧ©Χ•Χ‘Χ•Χª", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException("Χ›Χ‘Χ¨ ΧΆΧ Χ” ΧΆΧ Χ”Χ‘Χ—Χ™Χ Χ”", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
 
-            // 3) ηιωεα φιεο (0–100)
-            int score = doTest.NumOfQuestions == 0
-                ? 0
-                : (int)Math.Round(100.0 * correct / doTest.NumOfQuestions);
+        // 3) Χ—Χ™Χ©Χ•Χ‘ Χ¦Χ™Χ•Χ (0β€“100)
+        int score = doTest.NumOfQuestions == 0
+            ? 0
+            : (int)Math.Round(100.0 * correct / doTest.NumOfQuestions);
 
-            // 4) ςγλεο δϊμξιγ
+        // 4) ΧΆΧ“Χ›Χ•Χ Χ”ΧªΧΧΧ™Χ“
+        try
+        {
             _dal.Student.Update(new BO.Student
             {
                 Id = student.Id,
@@ -103,9 +163,8 @@ internal class StudentImplementation : IStudent
                 Score = score
             }.ToDO());
         }
-        catch (DO.DalException ex)
-        {
-            throw new BO.BlDoesNotExistException("ωβιΰδ ααγιχϊ δαηιπδ", ex);
-        }
+        catch (DO.DalDoesNotExistException ex) { throw new BO.BlDoesNotExistException($"Χ”ΧªΧΧΧ™Χ“ {student.Id} ΧΧ Χ ΧΧ¦Χ", ex); }
+        catch (DO.DalAlreadyExistsException ex) { throw new BO.BlAlreadyExistsException($"Χ”ΧªΧΧΧ™Χ“ {student.Id} Χ›Χ‘Χ¨ Χ§Χ™Χ™Χ", ex); }
+        catch (DO.DalException ex) { throw new BO.BlDataCorruptionException("General DAL error", ex); }
     }
 }

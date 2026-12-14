@@ -5,11 +5,31 @@
 		<TargetFramework>net8.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<!-- Share the solution-level bin folder with DalTest so that
+		     DalApi.DalConfig can find "..\xml\dal-config.xml" the same way. -->
+		<BaseOutputPath>$(MSBuildThisFileDirectory)..\bin</BaseOutputPath>
+		<OutputPath>$(MSBuildThisFileDirectory)..\bin\</OutputPath>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+		<!-- Copy referenced assemblies (BL, etc.) into the shared bin folder so
+		     BLTest.dll can resolve them at runtime. Keep ProjectReference build
+		     outputs copied here too (BL is not in the shared output otherwise). -->
+		<UseCommonOutputDirectory>true</UseCommonOutputDirectory>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\BL\BL.csproj" />
 		<ProjectReference Include="..\DalTest\DalTest.csproj" />
 	</ItemGroup>
+
+	<!-- UseCommonOutputDirectory stops MSBuild from copying ProjectReference outputs
+	     into $(OutputPath). Copy BL.dll (and its neighbours) explicitly so that
+	     BLTest.exe can load BL at runtime from the shared bin folder. -->
+	<Target Name="CopyBLOutputsToSharedBin" AfterTargets="Build">
+		<ItemGroup>
+			<_BLFiles Include="..\BL\bin\$(Configuration)\net8.0\BL.dll;..\BL\bin\$(Configuration)\net8.0\BL.pdb" />
+		</ItemGroup>
+		<Copy SourceFiles="@(_BLFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+	</Target>
 
 </Project>
